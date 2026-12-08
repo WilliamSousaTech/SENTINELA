@@ -1,6 +1,9 @@
 const FIREBASE_BASE = "https://sentinela-a5028-default-rtdb.firebaseio.com";
 const SENSOR_URL = `${FIREBASE_BASE}/sensores.json`;
-const HISTORY_URL = `${FIREBASE_BASE}/historico.json`;
+// Só as últimas coletas: o histórico cresce para sempre e era baixado inteiro a cada 2 s.
+// orderBy "$key" não precisa de índice nas regras; as chaves do push() já são cronológicas.
+const HISTORY_MAX = 120;   // o gráfico mostra no máximo 60
+const HISTORY_URL = `${FIREBASE_BASE}/historico.json?orderBy=%22%24key%22&limitToLast=${HISTORY_MAX}`;
 
 const OFFLINE_AFTER_MS = 9000;
 const HISTORY_POLL_MS = 2000;
@@ -312,8 +315,11 @@ async function carregarHistorico() {
     // Mantemos a ordem de inserção do Firebase.
     // Isso é importante porque o firmware antigo usa millis()
     // como timestamp e millis() zera quando a ESP32 reinicia.
+    // Com filtro, a API REST do Firebase não garante a ordem do JSON: ordenamos pela chave
+    // (comparação por código, não localeCompare: é assim que o Firebase ordena as chaves do push()).
     historyCache =
       Object.entries(dados)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
         .map(
           ([key, record]) => ({
             key,

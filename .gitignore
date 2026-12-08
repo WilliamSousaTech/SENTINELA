@@ -1,0 +1,5 @@
+# credenciais do Wi-Fi ficam só na máquina de quem grava o firmware
+firmware/segredos.h
+.env
+.DS_Store
+node_modules/
