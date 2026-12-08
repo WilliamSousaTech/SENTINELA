@@ -26,7 +26,7 @@ flowchart LR
     DHT["DHT11<br/>temp + humidity"] --> ESP["ESP32<br/>classify on device"]
     PIR["HC-SR501<br/>motion"] --> ESP
     ESP --> OUT["LEDs green / yellow / red<br/>+ buzzer"]
-    ESP -->|PUT every 3 s: state + heartbeat| S[("/sensores")]
+    ESP -->|PATCH every 3 s: state + heartbeat| S[("/sensores")]
     ESP -->|POST every 3 s| H[("/historico")]
     S --> WEB["Dashboard<br/>online only if heartbeat ≤ 9 s"]
     H --> WEB
